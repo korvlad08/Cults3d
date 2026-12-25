@@ -74,13 +74,14 @@ async function order(body, env) {
   const key = [...new Uint8Array(hash)].map(b => b.toString(16).padStart(2, '0')).join('');
   const id = `3D-${key.slice(0, 6).toUpperCase()}`;
 
-  const attachments = photos.map((p, i) => ({ filename: `photo-${i + 1}.${p.ext}`, content: p.base64, content_type: p.type }));
+  const attachments = photos.map((p, i) => ({ filename: `photo-${i + 1}.${p.ext}`, content: p.base64, content_type: p.type, content_id: `photo-${i + 1}` }));
   if (picture) attachments.unshift({ filename: `sketch.${picture.ext}`, content: picture.base64, content_type: picture.type, content_id: 'sketch' });
   const row = (k, v) => `<tr><td style="padding:6px 16px 6px 0;color:#666;vertical-align:top">${k}</td><td style="padding:6px 0;white-space:pre-wrap">${esc(v)}</td></tr>`;
   const html = `<div style="font:16px/1.5 Arial,sans-serif;color:#1c1a17;max-width:640px">
 <h2 style="margin:0 0 12px">Нове замовлення ${id}</h2>
 <table style="border-collapse:collapse">${row('Замовник', o.name)}${row('Пошта', o.email)}${row('Опис', o.text || 'лише фото')}${row('Розмір', o.size)}${o.comment ? row('Коментар', o.comment) : ''}${row('Фото', photos.length ? `${photos.length}, у вкладенні` : 'немає')}</table>
-${picture ? '<p>Ескіз, який схвалив замовник:</p><img src="cid:sketch" width="480" style="max-width:100%" alt="Ескіз">' : '<p><b>Замовник надіслав заявку без ескізу.</b></p>'}
+${picture ? '<p>Ескіз, який схвалив замовник:</p><img src="cid:sketch" width="480" style="max-width:100%" alt="Ескіз">' : '<p><b>Замовник не малював ескіз.</b></p>'}
+${photos.length ? `<p>Фото замовника:</p>${photos.map((_, i) => `<p><img src="cid:photo-${i + 1}" width="480" style="max-width:100%" alt="Фото ${i + 1}"></p>`).join('')}` : ''}
 <p>Щоб відповісти замовнику, просто натисніть «Відповісти».</p></div>`;
 
   const res = await fetch('https://api.resend.com/emails', {

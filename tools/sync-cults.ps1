@@ -51,7 +51,7 @@ try {
   $old = @([IO.File]::ReadAllText($file) | ConvertFrom-Json | ForEach-Object { $_ })
   $list = @(ConvertTo-Catalog $all $old)
   if (-not $list.Count) { throw 'Немає опублікованих моделей. Каталог не змінено.' }
-  Copy-Item $file "$file.bak" -Force
+  Copy-Item $file (Join-Path $PSScriptRoot '..\models.json.bak') -Force
   [IO.File]::WriteAllText($file, (ConvertTo-Json -InputObject $list -Depth 12), $utf8)
   Write-Host "Готово. У каталозі моделей: $($list.Count). Попередня версія: models.json.bak" -ForegroundColor Green
 } catch {

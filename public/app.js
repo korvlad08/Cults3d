@@ -52,7 +52,7 @@ function home() {
     <p style="margin-top:32px"><a class="btn line" href="#/models">Усі моделі (${models.length})</a></p>`}</section>
   <section class="band blue"><h2>Як замовити власну модель</h2><ol class="how">
     <li style="--t:10px"><h3>Опишіть ідею</h3><p>Напишіть кілька речень або додайте фото.</p></li>
-    <li style="--t:26px"><h3>Подивіться ескіз</h3><p>Він з'явиться за кілька секунд. Не подобається? Змініть.</p></li>
+    <li style="--t:26px"><h3>Подивіться ескіз</h3><p>Він з'явиться за кілька секунд. Маєте своє фото? Цей крок можна пропустити.</p></li>
     <li style="--t:42px"><h3>Надішліть заявку</h3><p>Я отримаю її на пошту разом з ескізом і фото.</p></li>
     <li style="--t:58px"><h3>Купіть на Cults3D</h3><p>Коли модель буде готова, вона з'явиться там у продажу.</p></li></ol>
     <a class="btn" href="#/order">Почати замовлення</a></section>`;
@@ -142,7 +142,7 @@ function model(id) {
 /* ---------- замовлення ---------- */
 const SIZES = ['до 5 см', '5–15 см', '15–25 см', 'понад 25 см', 'ще не знаю'];
 const EXAMPLES = ['Підставка для навушників у формі кота, що сидить', 'Органайзер для викруток на стіну, 8 отворів', 'Фігурка дракона, який тримає кубик D20'];
-const blank = () => ({ step: 1, text: '', size: SIZES[4], photos: [], sketches: [], chosen: -1, name: '', email: '', comment: '', consent: false, sentId: '' });
+const blank = () => ({ step: 1, text: '', size: SIZES[4], photos: [], sketches: [], chosen: -1, skip: false, name: '', email: '', comment: '', consent: false, sentId: '' });
 const saved = store.get('draft', {});
 const o = { ...blank(), ...Object.fromEntries(['text', 'size', 'name', 'email', 'comment'].filter(k => typeof saved[k] === 'string').map(k => [k, saved[k]])) };
 let restored = !!o.text, job = null, sending = false;
@@ -173,6 +173,9 @@ async function addPhotos(files) {
 
 function thumbs() {
   $('#thumbs').innerHTML = o.photos.map((p, i) => `<div class="thumb"><img src="${p}" alt="Фото ${i + 1}"><button type="button" data-del="${i}" aria-label="Прибрати фото ${i + 1}">×</button></div>`).join('');
+  $('#direct').textContent = o.photos.length ? 'Надіслати моє фото без ескізу' : 'Надіслати без ескізу';
+  $('#direct-note').hidden = !!o.photos.length;
+  if (o.photos.length) fail('#text', '#text-err', '');
   $$('[data-del]').forEach(b => { b.onclick = () => {
     const i = +b.dataset.del, [p] = o.photos.splice(i, 1); thumbs();
     toast('Фото прибрано', () => { o.photos.splice(i, 0, p); if ($('#thumbs')) thumbs(); });
@@ -202,7 +205,7 @@ const go = step => { o.step = step; order(); main.focus({ preventScroll: true })
 
 function order() {
   const names = ['Ідея', 'Ескіз', 'Заявка'];
-  const head = `<ol class="stepper">${names.map((n, i) => `<li class="${i + 1 === o.step ? 'on' : i + 1 < o.step ? 'was' : ''}"${i + 1 === o.step ? ' aria-current="step"' : ''}>${i + 1 < o.step ? `<button data-go="${i + 1}">${i + 1}. ${n}</button>` : `${i + 1}. ${n}`}</li>`).join('')}</ol>`;
+  const head = `<ol class="stepper">${names.map((n, i) => `<li class="${i + 1 === o.step ? 'on' : i + 1 < o.step ? 'was' : ''}"${i + 1 === o.step ? ' aria-current="step"' : ''}>${i === 1 && o.skip && o.step === 3 ? '2. Без ескізу' : i + 1 < o.step ? `<button data-go="${i + 1}">${i + 1}. ${n}</button>` : `${i + 1}. ${n}`}</li>`).join('')}</ol>`;
   main.innerHTML = `<section class="band"><div class="order">${o.sentId ? '' : head}<div id="step"></div></div></section>`;
   $$('[data-go]').forEach(b => { b.onclick = () => { job?.abort(); go(+b.dataset.go); }; });
   (o.sentId ? sent : [idea, sketch, review][o.step - 1])();
@@ -216,7 +219,7 @@ function idea() {
       <p class="lab" style="margin-top:16px">Приклади, щоб почати</p><div class="chips">${EXAMPLES.map(t => `<button class="chip" data-ex="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>
     <div class="group"><span class="lab">Фото, до трьох</span><div class="drop" id="drop"><button class="btn line small" id="choose">Вибрати фото</button><span class="note">або перетягніть сюди чи вставте Ctrl+V</span><input type="file" id="file" accept="image/*" multiple hidden></div><div class="thumbs" id="thumbs"></div></div>
     <div class="group" role="group" aria-label="Приблизний розмір"><span class="lab">Приблизний розмір</span><div class="chips">${SIZES.map(s => `<button class="chip" data-size="${s}">${s}</button>`).join('')}</div></div>
-    <div class="actions"><a class="btn line" href="#/">На головну</a><button class="btn" id="next">Далі: ескіз</button></div>`;
+    <div class="actions"><a class="btn line" href="#/">На головну</a><div class="row"><button class="btn line" id="direct"></button><button class="btn" id="next">Намалювати ескіз</button></div></div><p class="note" id="direct-note" style="margin-top:16px">Уже маєте зображення? Додайте його вище й надішліть одразу, без генерації.</p>`;
   const text = $('#text');
   const count = () => { $('#left').textContent = `${text.value.length} / 1500`; };
   const setText = v => { text.value = v; o.text = v; saveDraft(); count(); fail('#text', '#text-err', ''); };
@@ -231,11 +234,15 @@ function idea() {
   drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
   drop.ondragleave = () => drop.classList.remove('over');
   drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); addPhotos([...e.dataTransfer.files]); };
-  $('#next').onclick = () => {
+  const proceed = skip => {
     const ok = o.photos.length || o.text.trim().length >= 10;
     if (!fail('#text', '#text-err', ok ? '' : 'Опишіть ідею хоча б кількома словами або додайте фото.')) return text.focus();
-    go(2);
+    o.skip = skip;
+    if (skip) o.chosen = -1;
+    go(skip ? 3 : 2);
   };
+  $('#next').onclick = () => proceed(false);
+  $('#direct').onclick = () => proceed(true);
   count(); sizes(); thumbs();
 }
 
@@ -321,12 +328,12 @@ function review() {
       <div class="group"><label for="email">Електронна пошта</label><input class="field" id="email" type="email" autocomplete="email" maxlength="120" value="${esc(o.email)}" aria-describedby="email-hint email-err"><p class="hint" id="email-hint">Сюди я напишу про ціну й готовність моделі</p><p class="err" id="email-err" role="alert" hidden></p></div>
       <div class="group"><label for="comment">Коментар, за бажанням</label><textarea id="comment" maxlength="1000" style="min-height:90px">${esc(o.comment)}</textarea></div>
       <div class="group"><label class="agree" style="font-weight:400"><input type="checkbox" id="consent"${o.consent ? ' checked' : ''} aria-describedby="consent-err"><span>Розумію, що готову модель буде опубліковано на Cults3D, де її зможу купити я та інші люди.</span></label><p class="err" id="consent-err" role="alert" hidden></p></div></div>
-    <aside class="sum"><h3>Ваше замовлення</h3>${s ? `<img src="${s.image}" alt="Обраний ескіз">` : '<p>Без ескізу</p>'}<dl><dt>Опис</dt><dd>${esc(o.text || 'Лише фото')}</dd><dt>Розмір</dt><dd>${esc(o.size)}</dd><dt>Фото</dt><dd>${o.photos.length || 'немає'}</dd></dl><button type="button" class="link" id="edit">Змінити опис</button></aside></form>
-    <div class="actions"><button class="btn line" id="back">Назад до ескізу</button><button class="btn" id="send" form="form">Надіслати заявку</button></div>`;
+    <aside class="sum"><h3>Ваше замовлення</h3>${s ? `<img src="${s.image}" alt="Обраний ескіз">` : o.photos.length ? `<p>Без ескізу, за вашим фото</p>${o.photos.map((p, i) => `<img src="${p}" alt="Ваше фото ${i + 1}">`).join('')}` : '<p>Без ескізу</p>'}<dl><dt>Опис</dt><dd>${esc(o.text || 'Лише фото')}</dd><dt>Розмір</dt><dd>${esc(o.size)}</dd><dt>Фото</dt><dd>${o.photos.length || 'немає'}</dd></dl><button type="button" class="link" id="edit">Змінити опис</button></aside></form>
+    <div class="actions"><button class="btn line" id="back">${o.skip ? 'Назад до опису' : 'Назад до ескізу'}</button><button class="btn" id="send" form="form">Надіслати заявку</button></div>`;
   for (const k of ['name', 'email', 'comment']) $(`#${k}`).oninput = e => { o[k] = e.target.value; saveDraft(); if ($(`#${k}-err`)) fail(`#${k}`, `#${k}-err`, ''); };
   $('#consent').onchange = e => { o.consent = e.target.checked; fail('#consent', '#consent-err', ''); };
   $('#edit').onclick = () => go(1);
-  $('#back').onclick = () => go(2);
+  $('#back').onclick = () => go(o.skip ? 1 : 2);
   $('#form').onsubmit = async e => {
     e.preventDefault();
     if (sending) return;
@@ -371,7 +378,8 @@ function help() {
     ['Чи буде модель точно такою, як ескіз?', 'Ескіз показує ідею. Деякі деталі доведеться змінити, щоб модель надійно друкувалася.'],
     ['Ескіз не подобається. Що робити?', 'Напишіть, що змінити, або попросіть інший варіант. Можна також надіслати заявку без ескізу.'],
     ['Де інструкція зі збірки?', "На сторінці моделі, під описом. У каталозі натисніть «З інструкцією», щоб побачити всі такі моделі."],
-    ['Що відбувається з моїми фото?', "Перше фото обробляє сервіс Cloudflare, щоб намалювати ескіз. Після надсилання заявки всі фото приходять мені на пошту. На сайті вони не публікуються."],
+    ['Чи можна надіслати своє зображення без генерації?', 'Так. Додайте фото на першому кроці й натисніть «Надіслати моє фото без ескізу».'],
+    ['Що відбувається з моїми фото?', "Якщо ви малюєте ескіз, перше фото обробляє сервіс Cloudflare. Після надсилання заявки всі фото приходять мені на пошту. На сайті вони не публікуються."],
   ];
   main.innerHTML = `<section class="band"><div class="order"><h1>Допомога</h1>${faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}
     <p style="margin-top:32px">${config.contactEmail ? `Не знайшли відповіді? Напишіть на <a href="mailto:${esc(config.contactEmail)}">${esc(config.contactEmail)}</a>.` : `Не знайшли відповіді? Напишіть мені через <a href="${esc(config.cultsUrl)}" target="_blank" rel="noopener">Cults3D</a>.`}</p></div></section>`;
