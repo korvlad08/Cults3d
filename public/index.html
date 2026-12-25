@@ -13,23 +13,24 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<button class="skip" id="skip">До основного вмісту</button>
+<button class="skip" id="skip" data-en="Skip to main content">До основного вмісту</button>
 <header class="band top">
   <a class="logo" href="#/"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 7h14M6 13h20M6 19h20M10 25h12"/></svg><span id="brand"></span></a>
-  <nav aria-label="Головне меню">
-    <a href="#/models" data-nav="models">Моделі</a>
-    <a href="#/help" data-nav="help">Допомога</a>
-    <a class="btn small" href="#/order" data-nav="order">Замовити модель</a>
+  <div class="langs" role="group" aria-label="Мова / Language"><button data-lang="uk" lang="uk" aria-label="Українська">УКР</button><button data-lang="en" lang="en" aria-label="English">EN</button></div>
+  <nav aria-label="Головне меню" data-en-label="Main menu">
+    <a href="#/models" data-nav="models" data-en="Models">Моделі</a>
+    <a href="#/help" data-nav="help" data-en="Help">Допомога</a>
+    <a class="btn small" href="#/order" data-nav="order" data-en="Order a model">Замовити модель</a>
   </nav>
 </header>
-<p class="band demo" id="demo" hidden>Демо-режим на вашому комп'ютері: ескіз умовний, лист не надсилається. Після публікації все запрацює по-справжньому.</p>
-<main id="main" tabindex="-1"><p class="band">Завантажуємо сайт…</p></main>
+<p class="band demo" id="demo" hidden data-en="Demo mode on your computer: the sketch is a placeholder and no email is sent. Everything works for real once published.">Демо-режим на вашому комп'ютері: ескіз умовний, лист не надсилається. Після публікації все запрацює по-справжньому.</p>
+<main id="main" tabindex="-1"><p class="band">Завантажуємо сайт… / Loading…</p></main>
 <footer class="band">
-  <div><strong id="brand2"></strong><p>Моделі для 3D-друку та виготовлення на замовлення.</p></div>
-  <nav aria-label="Посилання внизу"><a href="#/models">Моделі</a><a href="#/order">Замовити модель</a><a href="#/help">Допомога</a><a id="cults" target="_blank" rel="noopener">Профіль на Cults3D</a><a id="mail" hidden>Написати мені</a></nav>
+  <div><strong id="brand2"></strong><p data-en="Models for 3D printing and custom orders.">Моделі для 3D-друку та виготовлення на замовлення.</p></div>
+  <nav aria-label="Посилання внизу" data-en-label="Footer links"><a href="#/models" data-en="Models">Моделі</a><a href="#/order" data-en="Order a model">Замовити модель</a><a href="#/help" data-en="Help">Допомога</a><a id="cults" target="_blank" rel="noopener" data-en="Cults3D profile">Профіль на Cults3D</a><a id="mail" hidden data-en="Write to me">Написати мені</a></nav>
 </footer>
 <div id="toast" role="status" aria-live="polite"></div>
-<noscript><p class="band">Для роботи сайту потрібен JavaScript. Увімкніть його в налаштуваннях браузера.</p></noscript>
+<noscript><p class="band">Для роботи сайту потрібен JavaScript. Увімкніть його в налаштуваннях браузера. This site needs JavaScript.</p></noscript>
 <script type="module" src="app.js"></script>
 </body>
 </html>

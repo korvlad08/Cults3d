@@ -21,8 +21,8 @@ function ConvertTo-Catalog($creations, $old) {
     }
     if ($prev) {
       if ($prev.description) { $m.description = $prev.description }
-      if ($prev.titleUk) { $m.title = $prev.titleUk; $m.titleUk = $prev.titleUk }
-      if ($prev.assembly) { $m.assembly = $prev.assembly }
+      if ($prev.titleUk) { $m.titleUk = $prev.titleUk }
+      foreach ($k in 'descriptionEn', 'assembly', 'assemblyEn') { if ($prev.$k) { $m[$k] = $prev.$k } }
     }
     [pscustomobject]$m
   }

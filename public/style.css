@@ -22,6 +22,7 @@ button{cursor:pointer}
 .link{border:0;background:none;color:var(--blue);text-decoration:underline;min-height:44px;padding:0 4px}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 
+.top .logo{margin-right:auto}
 .top{position:sticky;top:0;z-index:5;background:var(--sun);display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:10px}
 .logo{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font:700 20px/1.1 Rubik,sans-serif;min-height:44px}
 .logo svg{width:32px;flex:none;stroke:var(--blue);stroke-width:4;stroke-linecap:round;fill:none}
@@ -29,6 +30,10 @@ button{cursor:pointer}
 .top nav a:not(.btn){color:var(--ink);text-decoration:none;font-weight:500;padding:10px 12px;border-radius:10px}
 .top nav a:not(.btn):hover{background:rgba(28,26,23,.09)}
 .top nav a[aria-current]:not(.btn){text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+.top nav{order:1}.langs{order:2;display:flex;flex:none;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
+.langs button{border:0;background:none;min-width:46px;min-height:40px;font-weight:600;font-size:15px;padding:0 8px}
+.langs button:hover{background:rgba(28,26,23,.12)}.langs button[aria-pressed=true]{background:var(--ink);color:#fff}.langs button:disabled{opacity:.5}
+.langs button:focus-visible{outline-offset:-5px}
 .demo{background:var(--ink);color:#fff;padding-block:10px;margin:0;max-width:none;font-size:15px}
 
 .hero{background:var(--sun);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(16px,4vw,56px);align-items:center;padding-block:clamp(16px,3vw,40px) clamp(28px,4vw,56px)}
@@ -123,7 +128,7 @@ footer :focus-visible{outline-color:var(--sun)}
 }
 @media(max-width:600px){
   .top nav a[data-nav=models],.top nav a[data-nav=help]{padding:10px 6px;font-size:15px}
-  .top{flex-wrap:wrap;gap:0 8px}.top nav{width:100%;justify-content:space-between}
+  .top{flex-wrap:wrap;gap:6px 8px}.langs{order:0}.top nav{width:100%;justify-content:space-between}
   .top .btn{padding:6px 12px;font-size:15px;white-space:nowrap}
   .how{grid-template-columns:minmax(0,1fr)}.how li{border-top-width:8px}
   .steps li{grid-template-columns:minmax(0,1fr)}.steps .pic{aspect-ratio:4/3}
